@@ -11,6 +11,12 @@ services:
       - app-net
     volumes:
       - nginx_logs:/var/log/nginx
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "host.docker.internal:24224"
+        fluentd-async: "true"
+        tag: "apms.nginx"
 
   backend:
     container_name: backend
@@ -29,10 +35,11 @@ services:
       - app-net
     restart: unless-stopped
     logging:
-      driver: "json-file"
+      driver: fluentd
       options:
-        max-size: "50m"
-        max-file: "3"
+        fluentd-address: "host.docker.internal:24224"
+        fluentd-async: "true"
+        tag: "apms.backend"
 
   mysql:
     image: mysql:8
@@ -145,6 +152,7 @@ services:
       - app-net
     restart: unless-stopped
 
+
 volumes:
   mysql_data:
   frontend_dist:
@@ -154,32 +162,5 @@ networks:
   app-net:
     driver: bridge
 
-#  loki:
-#    image: grafana/loki:2.9.0
-#    command: -config.file=/etc/loki/config.yml
-#    volumes:
-#      - ./logging:/etc/loki
-#    networks:
-#      - app-net
 
-#  promtail:
-#    image: grafana/promtail:2.9.0
-#    command: -config.file=/etc/promtail/config.yml
-#    volumes:
-#      - /var/lib/docker/containers:/var/lib/docker/containers
-#      - ./logging/promtail-config.yml:/etc/promtail/config.yml
-#    networks:
-#      - app-net
-
-
-#  frontend:
-#    build:
-#      context: .
-#      dockerfile: frontend/Dockerfile  # React 빌드용 Dockerfile
-#    ports:
-#      - "8081:8010"  # frontend는 외부 포트 8080을 사용
-#    depends_on:
-#      - backend
-#    networks:
-#      - app-net
 
